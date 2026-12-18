@@ -1,5 +1,19 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>RZ</title>
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#050605">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0;font:14px system-ui,sans-serif}
+img{max-width:100%}
+[hidden]{display:none!important}
+</style>
+<title>Calculadora de abas</title>
 <meta name="claude:search" content="Calculadora com abas para guardar valores e misturar somas, subtrações, divisões e multiplicações na mesma lista, como a calculadora do celular. Cada aba tem a sua lista de valores com descrição opcional, um x vermelho para remover cada linha e o resultado atualizado na hora. Ao tocar no valor abre um teclado numérico na tela. Deslizar a descrição de uma linha para a direita soma mais uma unidade do mesmo valor e para a esquerda tira uma. Em Metas, cada linha tem uma caixinha para marcar como concluída, o que tira o valor do total e risca a conta. Visual verde neon sobre fundo preto, com opção de tema claro. Parecida com uma planilha simples ou uma calculadora de despesas.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1568,4 +1582,8 @@
 })();
 </script>
 
-</body></html>
+<script>
+if ("serviceWorker" in navigator) { window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); }); }
+</script>
+</body>
+</html>
