@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#050605">
+<meta name="theme-color" content="#010601">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
@@ -13,8 +13,8 @@ body{margin:0;font:14px system-ui,sans-serif}
 img{max-width:100%}
 [hidden]{display:none!important}
 </style>
-<title>Calculadora de abas</title>
-<meta name="claude:search" content="Calculadora com abas para guardar valores e misturar somas, subtrações, divisões e multiplicações na mesma lista, como a calculadora do celular. Cada aba tem a sua lista de valores com descrição opcional, um x vermelho para remover cada linha e o resultado atualizado na hora. Ao tocar no valor abre um teclado numérico na tela. Deslizar a descrição de uma linha para a direita soma mais uma unidade do mesmo valor e para a esquerda tira uma. Em Metas, cada linha tem uma caixinha para marcar como concluída, o que tira o valor do total e risca a conta. Visual verde neon sobre fundo preto, com opção de tema claro. Parecida com uma planilha simples ou uma calculadora de despesas.">
+<title>Ordēm</title>
+<meta name="claude:search" content="Ordēm: calculadora com abas para guardar valores e misturar somas, subtrações, divisões e multiplicações na mesma lista, como a calculadora do celular. Cada aba tem a sua lista de valores com descrição opcional, um x vermelho para remover cada linha e o resultado atualizado na hora. Ao tocar no valor abre um teclado numérico na tela. Deslizar a descrição de uma linha para a direita soma mais uma unidade do mesmo valor e para a esquerda tira uma. Em Metas, cada linha tem uma caixinha para marcar como concluída, o que tira o valor do total e risca a conta. Visual verde neon sobre fundo preto, com opção de tema claro. Parecida com uma planilha simples ou uma calculadora de despesas.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
@@ -132,7 +132,7 @@ img{max-width:100%}
   }
   /* Brilho de fundo numa camada própria: não é repintado a cada rolagem, o que pesava em tela cheia. */
   .cover {
-    position: fixed; inset: 0; z-index: 1000; background: #636363 url(capa.jpg) center / cover no-repeat;
+    position: fixed; inset: 0; z-index: 1000; background: #010601 url(capa.jpg) center / cover no-repeat;
     opacity: 1; transition: opacity 0.6s ease; cursor: pointer;
   }
   .cover.out { opacity: 0; pointer-events: none; }
@@ -513,7 +513,7 @@ img{max-width:100%}
   } catch (e) { document.documentElement.setAttribute('data-theme', 'dark'); }
 </script>
 
-<div class="cover" id="cover" role="img" aria-label="Capa do aplicativo"></div>
+<div class="cover" id="cover" role="img" aria-label="Ordēm. Calcule. Organize. Controle."></div>
 <script>
 (function () {
   var c = document.getElementById('cover');
@@ -531,7 +531,7 @@ img{max-width:100%}
 <div class="bg-glow" aria-hidden="true"></div>
 
 <div class="app">
-  <h1 class="sr-only">Calculadora de abas</h1>
+  <h1 class="sr-only">Ordēm</h1>
 
   <div class="bar">
     <div class="tabs" id="tabs" role="tablist" aria-label="Abas"></div>

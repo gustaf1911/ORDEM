@@ -1,13 +1,13 @@
 {
- "name": "RZ Calculadora de abas",
- "short_name": "RZ",
+ "name": "ORDĒM",
+ "short_name": "ORDĒM",
  "description": "Calcule. Organize. Controle.",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
  "orientation": "portrait",
- "background_color": "#050605",
- "theme_color": "#050605",
+ "background_color": "#010601",
+ "theme_color": "#010601",
  "lang": "pt-BR",
  "icons": [
   {
