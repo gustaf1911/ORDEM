@@ -402,6 +402,10 @@ img{max-width:100%}
     font-variant-numeric: tabular-nums; overflow-wrap: anywhere;
   }
   .out-val.err { font-size: 1.6rem; }
+  .out-val { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .out-val.shake { animation: tremer 0.38s ease-in-out; }
+  @keyframes tremer { 0% { transform: translateX(0); } 18% { transform: translateX(-7px); } 38% { transform: translateX(6px); } 58% { transform: translateX(-4px); } 78% { transform: translateX(2px); } 100% { transform: translateX(0); } }
+  @media (prefers-reduced-motion: reduce) { .out-val.shake { animation: none; } }
   .out-note {
     margin: 0; color: var(--res-sub); font-size: 1.05rem; overflow-wrap: anywhere;
     display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
@@ -1159,7 +1163,7 @@ img{max-width:100%}
     // nome da aba + apagar
     var nameInput = h('input', {
       class: 'tab-name', id: 'tabName', type: 'text', maxlength: '40',
-      placeholder: 'Nome da aba', 'aria-label': 'Nome da aba', autocomplete: 'off'
+      placeholder: '-', 'aria-label': 'Nome da aba', autocomplete: 'off'
     });
     nameInput.value = tab.name;
     nameInput.oninput = function () {
@@ -1231,6 +1235,12 @@ img{max-width:100%}
 
     // resultado
     refs.resVal = h('p', { class: 'out-val', 'aria-live': 'polite' });
+    refs.resVal.onclick = function () {
+      var el = refs.resVal;
+      el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
+      if (navigator.vibrate) { try { navigator.vibrate(15); } catch (er) {} }
+    };
+    refs.resVal.addEventListener('animationend', function () { refs.resVal.classList.remove('shake'); });
     refs.resNote = h('p', { class: 'out-note' });
     var fzBtn = h('button', { class: 'fzbtn', type: 'button' });
     refs.fz = fzBtn;
