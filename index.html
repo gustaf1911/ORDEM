@@ -765,6 +765,14 @@ img{max-width:100%}
   /* só o valor do RESULTADO em Cormorant Garamond; o resto é Montserrat */
   :root .result .out-val { font-family: var(--f-cor); }
   :root .result .out-label, :root .result .out-note { font-family: var(--mont); }
+  /* sem destaque azul ao tocar: nada de realce de toque, seleção acidental ou contorno ao clicar */
+  *, *::before, *::after { -webkit-tap-highlight-color: transparent; }
+  html, body { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+  input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
+  button, a, [role="button"], [tabindex], .tab, .row, .sep-btn, .kb-key, .seg-ind { touch-action: manipulation; }
+  button:focus:not(:focus-visible), a:focus:not(:focus-visible), [tabindex]:focus:not(:focus-visible) { outline: none; }
+  ::selection { background: transparent; }
+  input::selection, textarea::selection, [contenteditable="true"]::selection { background: rgba(110, 224, 70, 0.35); }
 </style>
 
 <script>
