@@ -773,6 +773,9 @@ img{max-width:100%}
   button:focus:not(:focus-visible), a:focus:not(:focus-visible), [tabindex]:focus:not(:focus-visible) { outline: none; }
   ::selection { background: transparent; }
   input::selection, textarea::selection, [contenteditable="true"]::selection { background: rgba(110, 224, 70, 0.35); }
+  .fly-arrow { position: fixed; left: 0; top: 0; width: 22px; height: 22px; margin: -11px 0 0 -11px; pointer-events: none; z-index: 70; color: var(--accent); filter: drop-shadow(0 0 6px var(--glow)); }
+  .fly-ring { position: fixed; width: 12px; height: 12px; margin: -6px; border-radius: 50%; border: 2px solid var(--accent); pointer-events: none; z-index: 70; }
+  :root.plain .cur, :root.plain .cur-big, :root.plain .kb-cur { display: none; }
 </style>
 
 <script>
@@ -847,8 +850,16 @@ img{max-width:100%}
     }
     return nfCache[k];
   }
+  /* modo simples: sem cifrão e sem separador de milhar nem vírgula (bom para datas e idades) */
+  var plain = false, nfPlain = null;
+  try { plain = localStorage.getItem('calculadora-abas-simples') === '1'; } catch (e) {}
+  document.documentElement.classList.toggle('plain', plain);
   function fmtNum(n, maxDec) {
     var r = Number(n.toFixed(maxDec)) + 0;
+    if (plain) {
+      if (!nfPlain) nfPlain = new Intl.NumberFormat('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2, useGrouping: false });
+      return nfPlain.format(r);
+    }
     return nf(Math.abs(r) >= 1000 ? 'pt-BR' : 'en-US', maxDec).format(r);
   }
   var fmt = { format: function (n) { return fmtNum(n, 8); } };
@@ -1385,12 +1396,14 @@ img{max-width:100%}
         b.classList.add('hop');
         b.onanimationend = function () { b.classList.remove('hop'); };
         var lastItem = tab.items[tab.items.length - 1];
+        var flyTo = !!(lastItem && lastItem.v.trim() === '');
         if (lastItem && lastItem.v.trim() === '') lastItem.o = key;
         Array.prototype.forEach.call(ops.children, function (c) {
           c.setAttribute('aria-pressed', String(c.getAttribute('data-op') === key));
         });
         updateAll();
         touch();
+        if (flyTo) flyArrow(b, refs.rows[refs.rows.length - 1]);
       };
       ops.appendChild(b);
     });
@@ -1398,8 +1411,12 @@ img{max-width:100%}
 
     // resultado
     refs.resVal = h('p', { class: 'out-val', 'aria-live': 'polite' });
-    refs.resVal.onclick = function () {
+    refs.resVal.onclick = function (ev) {
       var el = refs.resVal;
+      /* tocar no $ liga o modo simples; no modo simples, tocar no número volta ao normal */
+      if (plain || (ev && ev.target && ev.target.closest && ev.target.closest('.cur-big'))) {
+        setPlain(!plain);
+      }
       el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
       if (navigator.vibrate) { try { navigator.vibrate(15); } catch (er) {} }
     };
@@ -1461,12 +1478,53 @@ img{max-width:100%}
     paintFz();
     var addBtn = h('button', { class: 'add', type: 'button', 'aria-label': 'Adicionar valor', title: 'Adicionar valor' });
     addBtn.innerHTML = ICON_PLUS_BIG;
-    addBtn.onclick = function () { addRow(tab, true); };
+    addBtn.onclick = function () {
+      addRow(tab, false);
+      var act = document.querySelector('.ops .op[aria-pressed="true"]');
+      var nr = refs.rows[refs.rows.length - 1];
+      /* o teclado só abre quando a seta chega no sinal da linha nova */
+      if (act) flyArrow(act, nr, function () { if (nr) nr.val.focus(); });
+      else if (nr) nr.val.focus();
+    };
     wrap.appendChild(h('section', { class: 'list' }, [refs.ul, addBtn]));
 
     panelEl.appendChild(wrap);
     renderRows(tab);
     updateAll();
+  }
+
+  /* seta que sai do sinal tocado e vai só até o valor que está sendo adicionado */
+  function flyArrow(btn, row, cb) {
+    if (!row || !row.glyph || !btn.animate) { if (cb) cb(); return; }
+    var g = row.glyph;
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) { if (cb) cb(); return; }
+    var a0 = btn.getBoundingClientRect(), t = g.getBoundingClientRect();
+    var sx = a0.left + a0.width / 2, sy = a0.top + a0.height / 2;
+    var tx = t.left + t.width / 2, ty = t.top + t.height / 2;
+    var ang = Math.atan2(ty - sy, tx - sx) * 180 / Math.PI;
+    var mx = (sx + tx) / 2 - 36, my = (sy + ty) / 2;
+    g.style.opacity = '0';
+    var a = document.createElement('div');
+    a.className = 'fly-arrow';
+    a.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M3 12h15M12 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    document.body.appendChild(a);
+    var done = function () {
+      a.remove();
+      g.style.opacity = '';
+      if (cb) cb();
+      g.animate([{ transform: 'scale(1.6)' }, { transform: 'scale(1)' }], { duration: 260, easing: 'ease-out' });
+      var r = document.createElement('div');
+      r.className = 'fly-ring';
+      r.style.left = tx + 'px'; r.style.top = ty + 'px';
+      document.body.appendChild(r);
+      r.animate([{ transform: 'scale(1)', opacity: 0.9 }, { transform: 'scale(3.2)', opacity: 0 }], { duration: 380 }).onfinish = function () { r.remove(); };
+    };
+    a.animate([
+      { transform: 'translate(' + sx + 'px,' + sy + 'px) rotate(' + ang + 'deg) scale(.4)', opacity: 0 },
+      { transform: 'translate(' + mx + 'px,' + my + 'px) rotate(' + ang + 'deg) scale(1.1)', opacity: 1, offset: 0.5 },
+      { transform: 'translate(' + tx + 'px,' + ty + 'px) rotate(' + ang + 'deg) scale(.8)', opacity: 1, offset: 0.92 },
+      { transform: 'translate(' + tx + 'px,' + ty + 'px) rotate(' + ang + 'deg) scale(.2)', opacity: 0 }
+    ], { duration: 520, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'both' }).onfinish = done;
   }
 
   function addRow(tab, focus) {
@@ -1501,10 +1559,10 @@ img{max-width:100%}
     var b = pad.buf;
     kbDisp.textContent = '';
     kbDisp.appendChild(h('span', { class: 'kb-cur', text: pad.cur }));
-    kbDisp.appendChild(h('span', { class: b === '' ? 'kb-v empty' : 'kb-v', text: b === '' ? '0.00' : b }));
+    kbDisp.appendChild(h('span', { class: b === '' ? 'kb-v empty' : 'kb-v', text: b === '' ? (plain ? '0' : '0.00') : b }));
     kbDisp.classList.toggle('fresh', pad.fresh);
     var n = parse(b);
-    kbPrev.textContent = (b !== '' && n !== null) ? '= ' + pad.cur + ' ' + fmt.format(n) : '';
+    kbPrev.textContent = (b !== '' && n !== null) ? '= ' + (plain ? '' : pad.cur + ' ') + fmt.format(n) : '';
   }
 
   function padPress(k) {
@@ -1667,7 +1725,7 @@ img{max-width:100%}
       };
       histList.appendChild(h('li', {}, [
         h('div', { class: 'hist-info' }, [
-          h('b', { text: '$ ' + (n === null ? (e.v || '0.00') : fmt.format(n)) }),
+          h('b', { text: (plain ? '' : '$ ') + (n === null ? (e.v || '0.00') : fmt.format(n)) }),
           h('span', { text: meta })
         ]),
         btn
@@ -2388,7 +2446,7 @@ img{max-width:100%}
         updateAll();
       };
       var val = h('input', {
-        class: 'val', type: 'text', inputmode: 'none', placeholder: '0.00',
+        class: 'val', type: 'text', inputmode: 'none', placeholder: plain ? '0' : '0.00',
         'aria-label': 'Valor', autocomplete: 'off'
       });
       var cur$ = h('span', { class: 'cur', 'aria-hidden': 'true', text: '$' });
@@ -2670,6 +2728,15 @@ img{max-width:100%}
       paintNote(refs.resNote, res);
     }
     if (ctrlEl && !ctrlEl.hidden) ctrlPaint();
+  }
+
+  function setPlain(on) {
+    plain = !!on;
+    document.documentElement.classList.toggle('plain', plain);
+    try { localStorage.setItem('calculadora-abas-simples', plain ? '1' : '0'); } catch (e) {}
+    closePad();
+    renderRows(cur());
+    updateAll();
   }
 
   function renderAll() { renderTabs(); renderPanel(); }
