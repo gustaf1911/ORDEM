@@ -773,9 +773,11 @@ img{max-width:100%}
   button:focus:not(:focus-visible), a:focus:not(:focus-visible), [tabindex]:focus:not(:focus-visible) { outline: none; }
   ::selection { background: transparent; }
   input::selection, textarea::selection, [contenteditable="true"]::selection { background: rgba(110, 224, 70, 0.35); }
-  .fly-arrow { position: fixed; left: 0; top: 0; width: 22px; height: 22px; margin: -11px 0 0 -11px; pointer-events: none; z-index: 70; color: var(--accent); filter: drop-shadow(0 0 6px var(--glow)); }
-  .fly-ring { position: fixed; width: 12px; height: 12px; margin: -6px; border-radius: 50%; border: 2px solid var(--accent); pointer-events: none; z-index: 70; }
+  .fly-arrow { position: fixed; left: 0; top: 0; width: 26px; height: 26px; margin: -13px 0 0 -13px; pointer-events: none; z-index: 70; color: var(--accent); filter: drop-shadow(0 0 6px var(--glow)); }
+  .fly-ring { position: fixed; width: 12px; height: 12px; margin: -6px; border-radius: 50%; border: 2px solid var(--accent); pointer-events: none; z-index: 50; }
   :root.plain .cur, :root.plain .cur-big, :root.plain .kb-cur { display: none; }
+  .fly-arrow .fa-sign { position: absolute; inset: 0; display: block; }
+  .fly-arrow .fa-trail { position: absolute; right: 70%; top: 50%; width: 38px; height: 3px; margin-top: -1.5px; border-radius: 3px; background: linear-gradient(90deg, transparent, var(--accent)); opacity: 0.75; }
 </style>
 
 <script>
@@ -1506,12 +1508,23 @@ img{max-width:100%}
     g.style.opacity = '0';
     var a = document.createElement('div');
     a.className = 'fly-arrow';
-    a.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M3 12h15M12 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    /* cada sinal voa com o seu próprio desenho, deixando um rastro de flecha atrás */
+    var SHAPES = {
+      sum: '<path d="M12 4v16M4 12h16"/>',
+      sub: '<path d="M4 12h16"/>',
+      div: '<path d="M4 12h16"/><circle cx="12" cy="5.5" r="1.4" fill="currentColor"/><circle cx="12" cy="18.5" r="1.4" fill="currentColor"/>',
+      mul: '<path d="M5.5 5.5l13 13M18.5 5.5l-13 13"/>'
+    };
+    var shape = SHAPES[btn.getAttribute('data-op')] || SHAPES.sum;
+    a.innerHTML = '<span class="fa-trail"></span><svg class="fa-sign" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">' + shape + '</svg>';
+    var sg = a.querySelector('.fa-sign');
+    sg.style.transform = 'rotate(' + (-ang) + 'deg)';
     document.body.appendChild(a);
     var done = function () {
       a.remove();
       g.style.opacity = '';
-      if (cb) cb();
+      /* com o teclado abrindo logo em seguida, nada fica por cima dele: sem anel e sem pulo */
+      if (cb) { cb(); return; }
       g.animate([{ transform: 'scale(1.6)' }, { transform: 'scale(1)' }], { duration: 260, easing: 'ease-out' });
       var r = document.createElement('div');
       r.className = 'fly-ring';
